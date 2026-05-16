@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Retirement Strategy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Cinzel:wght@400;600;700&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --navy:#0d1b2e;--navy2:#132035;
+    --gold:#b8972a;--gold2:#c9a84c;--gold3:#e8d5a0;
+    --light:#f5f3ee;--gray:#888;--white:#fff;
+    --text-dark:#1a1a2e;--text-mid:#444;
+  }
+  body{font-family:'Noto Sans TC',sans-serif;background:#111;color:var(--white);overflow:hidden;font-size:18px;}
+
+  #slides-wrap{width:100vw;height:100vh;position:relative;}
+  .slide{position:absolute;inset:0;width:100%;height:100%;display:none;flex-direction:column;}
+  .slide.active{display:flex;}
+
+  #nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:100;background:rgba(0,0,0,.45);padding:9px 20px;border-radius:40px;backdrop-filter:blur(8px);}
+  #nav button{background:none;border:none;color:var(--gold2);font-size:22px;cursor:pointer;padding:2px 8px;}
+  #nav button:hover{color:var(--white);}
+  #slide-counter{color:var(--gold3);font-size:16px;font-family:'Cinzel',serif;min-width:60px;text-align:center;}
+  .dot-nav{display:flex;gap:6px;}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:.2s;}
+  .dot.active{background:var(--gold2);}
+
+  /* ── SLIDE 1 ── */
+  #s1{background:linear-gradient(135deg,#0a1520 0%,#0f2035 40%,#162840 100%);justify-content:center;padding:60px 80px;position:relative;overflow:hidden;}
+  #s1::before{content:'';position:absolute;right:-60px;top:-40px;width:55%;height:130%;background:radial-gradient(ellipse at center,rgba(30,80,120,.35) 0%,transparent 70%);}
+  .s1-label{font-family:'Cinzel',serif;font-size:17px;letter-spacing:5px;color:var(--gold);margin-bottom:10px;}
+  .s1-brand{font-family:'Cinzel',serif;font-size:56px;font-weight:700;color:var(--white);letter-spacing:8px;margin-bottom:36px;}
+  .s1-main-title{font-family:'Noto Serif TC',serif;font-size:46px;font-weight:700;color:var(--white);line-height:1.5;margin-bottom:14px;}
+  .s1-main-title span{color:var(--gold2);}
+  .s1-bar{width:3px;height:56px;background:var(--gold);margin:18px 0;}
+  .s1-sub{font-size:20px;color:rgba(255,255,255,.65);line-height:1.8;max-width:480px;}
+  .s1-footer{position:absolute;bottom:26px;left:80px;font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;color:rgba(255,255,255,.35);}
+  .s1-plant{position:absolute;right:12%;top:10%;width:280px;opacity:.85;}
+
+  /* ── LIGHT SLIDES BASE ── */
+  .slide-light{background:var(--light);color:var(--text-dark);}
+  .slide-header{padding:20px 60px 0;font-family:'Cinzel',serif;font-size:15px;letter-spacing:4px;color:var(--gold);margin-bottom:4px;}
+  .slide-title{padding:0 60px;font-family:'Noto Serif TC',serif;font-size:38px;font-weight:700;color:var(--text-dark);margin-bottom:14px;}
+  .slide-body{padding:0 60px;flex:1;display:flex;gap:44px;align-items:stretch;overflow:hidden;}
+
+  .left-panel{flex:0 0 290px;display:flex;flex-direction:column;}
+  .gold-bar{width:4px;background:linear-gradient(to bottom,var(--gold),transparent);margin-right:18px;flex-shrink:0;align-self:stretch;}
+  .big-num{font-family:'Noto Serif TC',serif;font-size:58px;font-weight:900;color:var(--text-dark);font-style:italic;margin-bottom:10px;}
+  .quote-text{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;color:var(--text-dark);line-height:1.7;font-style:italic;}
+  .small-desc{font-size:17px;color:var(--gray);line-height:1.7;margin-top:14px;}
+  .gold-line{width:40px;height:2px;background:var(--gold);margin:12px 0;}
+
+  .card{background:var(--white);border-radius:6px;padding:16px 20px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .card-icon{width:46px;height:46px;background:var(--navy);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
+  .card-badge{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:600;}
+  .card-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;color:var(--text-dark);margin-bottom:3px;}
+  .card-desc{font-size:17px;color:var(--gray);line-height:1.6;}
+
+  .info-row{display:flex;align-items:flex-start;gap:10px;background:rgba(184,151,42,.08);border-radius:4px;padding:10px 14px;font-size:16px;color:var(--text-mid);line-height:1.6;}
+
+  .num-item{background:var(--white);border-radius:4px;padding:14px 16px;margin-bottom:9px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .num-item-head{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+  .num-box{width:38px;height:38px;border:1.5px solid var(--gold);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:16px;color:var(--gold);flex-shrink:0;}
+  .num-item-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;color:var(--text-dark);}
+  .num-item-desc{font-size:17px;color:var(--gray);line-height:1.6;padding-left:48px;}
+
+  .chart-wrap{background:var(--white);border-radius:6px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);}
+  .chart-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:3px;}
+  .chart-sub{font-size:14px;color:var(--gray);margin-bottom:12px;}
+  canvas#inflChart{width:100%!important;height:195px!important;}
+  .chart-pct{font-family:'Cinzel',serif;font-size:32px;color:var(--gold2);font-weight:700;}
+  .chart-pct-label{font-size:13px;color:var(--gray);letter-spacing:2px;}
+
+  /* slide 6 dark */
+  #s6{background:var(--navy);color:var(--white);position:relative;overflow:hidden;}
+  .ins-card{background:rgba(255,255,255,.06);border:1px solid rgba(184,151,42,.25);border-radius:6px;padding:18px 22px;margin-bottom:12px;}
+  .ins-card-num{width:40px;height:40px;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:16px;color:var(--gold2);margin-bottom:10px;}
+  .ins-card-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:6px;}
+  .ins-card-desc{font-size:17px;color:rgba(255,255,255,.6);line-height:1.6;}
+  .legacy-bg{position:absolute;bottom:0;right:0;font-family:'Cinzel',serif;font-size:140px;font-weight:700;color:rgba(255,255,255,.03);line-height:1;pointer-events:none;}
+
+  /* policy cards */
+  .policy-card{background:var(--white);border-radius:6px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .policy-card.highlight{border:2px solid var(--gold);}
+  .policy-dot{width:10px;height:10px;border-radius:50%;background:var(--gray);display:inline-block;margin-right:8px;}
+  .policy-dot.gold{background:var(--gold2);}
+  .policy-name{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;color:var(--text-dark);}
+  .policy-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--gold);margin-bottom:3px;}
+  .policy-text{font-size:15px;color:var(--text-mid);line-height:1.6;}
+
+  .insight-card{background:var(--white);border-radius:6px;padding:14px 18px;margin-bottom:10px;display:flex;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .insight-icon{width:46px;height:46px;border:1.5px solid var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .insight-title{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:3px;}
+  .insight-desc{font-size:16px;color:var(--gray);line-height:1.6;}
+
+  .tool-table{width:100%;border-collapse:collapse;}
+  .tool-table th{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;padding:9px 12px;text-align:center;border-bottom:2px solid #ddd;}
+  .tool-table th.ins-col{color:var(--gold2);border-bottom:2px solid var(--gold);}
+  .tool-table td{font-size:16px;padding:11px 12px;text-align:center;border-bottom:1px solid #eee;}
+  .tool-table .row-label{text-align:left;font-weight:700;font-size:16px;}
+  .tool-table .row-sub{font-size:12px;color:var(--gray);}
+  .red-txt{color:#c0392b;}
+
+  .donut-wrap{width:210px;height:210px;margin:0 auto;}
+  canvas#donutChart{width:210px!important;height:210px!important;}
+  .legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:15px;}
+  .legend-dot{width:13px;height:13px;border-radius:2px;flex-shrink:0;}
+
+  .warning-box{background:rgba(184,151,42,.06);border:1px solid rgba(184,151,42,.3);border-radius:4px;padding:14px 18px;margin-top:12px;}
+  .warning-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;}
+  .warning-text{font-size:16px;color:var(--text-mid);line-height:1.7;}
+
+  .case-card{background:var(--white);border-radius:6px;padding:18px 24px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+  .case-title{font-family:'Noto Serif TC',serif;font-size:21px;font-weight:700;margin-bottom:3px;}
+  .case-sub{font-size:15px;color:var(--gray);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .years-badge{font-family:'Cinzel',serif;font-size:36px;font-weight:700;color:var(--gold2);}
+  .step-item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+  .step-num{width:36px;height:36px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;color:var(--gold2);flex-shrink:0;}
+  .step-title{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;margin-bottom:2px;}
+  .step-desc{font-size:15px;color:var(--gray);line-height:1.6;}
+  .step-divider{width:1px;height:12px;background:#ddd;margin:0 0 0 18px;}
+
+  #s13{background:linear-gradient(160deg,#0d1b2e 0%,#1a2c40 50%,#0a1520 100%);justify-content:center;align-items:flex-start;padding:76px;}
+  .cta-label{font-family:'Cinzel',serif;font-size:15px;letter-spacing:4px;color:var(--gold);margin-bottom:16px;}
+  .cta-line{width:3px;height:76px;background:var(--gold);margin-bottom:26px;}
+  .cta-title{font-family:'Noto Serif TC',serif;font-size:46px;font-weight:700;color:var(--white);line-height:1.5;margin-bottom:14px;}
+  .cta-sub{font-size:22px;color:rgba(255,255,255,.6);line-height:1.8;margin-bottom:28px;}
+  .cta-consult{font-family:'Cinzel',serif;font-size:15px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;}
+  .cta-eng{font-size:18px;color:rgba(255,255,255,.45);font-style:italic;}
+  .cta-brand{position:absolute;bottom:28px;right:60px;font-family:'Cinzel',serif;font-size:16px;letter-spacing:3px;color:rgba(255,255,255,.3);}
+
+  .quote-block{border-left:3px solid var(--gold);padding-left:14px;}
+  .quote-block p{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;font-style:italic;line-height:1.7;}
+  .sf-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--gold);margin-bottom:3px;}
+  .sf-text{font-size:17px;color:var(--gray);}
+
+  .core-card{background:var(--white);border:1px solid rgba(184,151,42,.4);border-radius:4px;padding:16px 18px;}
+  .cc-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;}
+  .cc-title{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;margin-bottom:6px;}
+  .cc-sub{font-size:16px;color:var(--gray);font-style:italic;line-height:1.6;}
+
+  .right-panel{flex:1;display:flex;flex-direction:column;justify-content:center;}
+
+  /* ── PYRAMID (slide 5) ── */
+  .pyramid-svg-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 400px;}
+</style>
+</head>
+<body>
+<div id="slides-wrap">
+
+<!-- ══ S1 ══ -->
+<div class="slide active" id="s1">
+  <div class="s1-label">RETIREMENT STRATEGY</div>
+  <div class="s1-brand">LEGACY</div>
+  <div class="s1-main-title">退休規劃，<br><span>不是有沒有退休金，</span><br><em>而是夠不夠用</em></div>
+  <div class="s1-bar"></div>
+  <div class="s1-sub">退休規劃的核心在於確保未來的現金流足以支撐理想生活，而非僅僅擁有退休金。</div>
+  <div class="s1-plant">
+    <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" opacity=".7">
+      <line x1="100" y1="320" x2="100" y2="80" stroke="#6a8a5a" stroke-width="3"/>
+      <ellipse cx="100" cy="80" rx="45" ry="28" fill="#4a7a3a" transform="rotate(-15,100,80)"/>
+      <ellipse cx="75" cy="140" rx="40" ry="24" fill="#5a8a4a" transform="rotate(20,75,140)"/>
+      <ellipse cx="120" cy="170" rx="42" ry="25" fill="#4a7a3a" transform="rotate(-10,120,170)"/>
+      <ellipse cx="85" cy="220" rx="38" ry="22" fill="#5a8a4a" transform="rotate(15,85,220)"/>
+    </svg>
+  </div>
+  <div class="s1-footer">THE SECURE ARCHIVE © MMXXIV</div>
+</div>
+
+<!-- ══ S2 ══ -->
+<div class="slide slide-light" id="s2">
+  <div class="slide-header">退 休 現 況 分 析</div>
+  <div class="slide-title">現在退休的人，平均領多少？</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div class="big-num">3萬5千元</div>
+          <div class="quote-text">「目前的社會保險給付僅能維持基本生存，難以支撐高品質的退休生活。」</div>
+          <div class="gold-line"></div>
+          <div class="small-desc">透過現狀數據揭示勞保與勞退的平均領取金額，重新審視退休後的經濟安全。</div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="card">
+        <div class="card-icon">🏛️</div>
+        <div>
+          <div class="card-badge">STATUS &nbsp;基本生存線</div>
+          <div class="card-title">勞工保險（勞保）</div>
+          <div class="card-desc">社會保險體系的第一層支柱，旨在提供基本生活保障。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🐷</div>
+        <div>
+          <div class="card-badge">NATURE &nbsp;個人儲蓄性質</div>
+          <div class="card-title">勞工退休金（勞退）</div>
+          <div class="card-desc">由雇主提繳之個人帳戶，屬於退休生活的第二道防線。</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span style="color:var(--gold);font-size:20px;">ⓘ</span>
+        <span>數據顯示，兩者合計之平均給付水平往往低於多數人對「尊嚴退休」的預期。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S3 ══ -->
+<div class="slide slide-light" id="s3">
+  <div class="slide-header">未 來 退 休 規 劃</div>
+  <div class="slide-title">未來退休，到底需要多少錢？</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div style="font-size:15px;color:var(--gray);margin-bottom:5px;">每月現金流需求</div>
+          <div style="font-family:'Noto Serif TC',serif;font-size:80px;font-weight:900;color:var(--text-dark);line-height:1;">6<span style="font-size:34px;">萬元</span></div>
+          <div class="gold-line"></div>
+          <div class="quote-text" style="font-size:18px;">「未來的退休生活費受物價影響，此金額可能僅是維持基本尊嚴的最低門檻。」</div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="num-item"><div class="num-item-head"><div class="num-box">01</div><div class="num-item-title">物價膨脹係數</div></div><div class="num-item-desc">考量長期通膨對購買力的侵蝕，今日的購買力在未來需更高的名目金額支撐。</div></div>
+      <div class="num-item"><div class="num-item-head"><div class="num-box">02</div><div class="num-item-title">基本生活支出條列</div></div><div class="num-item-desc">包含居住維護、基礎醫療保險、營養膳食與社交維繫，皆需納入精確試算。</div></div>
+      <div class="num-item"><div class="num-item-head"><div class="num-box">03</div><div class="num-item-title">尊嚴門檻界定</div></div><div class="num-item-desc">不僅是生存，更是生活。確保在不依賴他人的情況下，保有自主選擇的生活品質。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S4 ══ -->
+<div class="slide slide-light" id="s4">
+  <div class="slide-header">通 貨 膨 脹 是 退 休 金 最 大 的 敵 人 ， 2 0 年 後 的 購 買 力 將 大 幅 縮 水 。</div>
+  <div class="slide-title">通膨有多可怕？</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div style="font-family:'Noto Serif TC',serif;font-size:23px;font-weight:700;margin-bottom:9px;">購買力的無聲侵蝕</div>
+          <div style="font-size:16px;color:var(--gray);line-height:1.7;margin-bottom:16px;">利用複利公式與購買力對比，直觀展示通膨對長期資產的侵蝕力。在 3% 的通膨環境下，您的資產價值將在 20 年後幾乎減半。</div>
+          <div class="card" style="margin-bottom:9px;padding:10px 13px;">
+            <div class="card-icon" style="width:34px;height:34px;font-size:14px;">01</div>
+            <div><div class="card-title" style="font-size:16px;">名目價值不變</div><div class="card-desc" style="font-size:14px;">銀行存摺上的數字雖然相同</div></div>
+          </div>
+          <div class="card" style="padding:10px 13px;">
+            <div class="card-icon" style="width:34px;height:34px;font-size:14px;background:var(--gold2);">02</div>
+            <div><div class="card-title" style="font-size:16px;">實質購買力下降</div><div class="card-desc" style="font-size:14px;">同樣的錢，能買到的物資逐年減少</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="chart-wrap">
+        <div class="chart-title">資產實質價值預測</div>
+        <div class="chart-sub">假設初始資產 1,000,000 ／ 通膨率 3% ／ 計算週期 20年</div>
+        <canvas id="inflChart"></canvas>
+        <div style="text-align:right;margin-top:8px;">
+          <div class="chart-pct-label">20年後價值</div>
+          <div class="chart-pct">~55.36%</div>
+        </div>
+        <div style="font-size:13px;color:var(--gray);margin-top:3px;">資料來源：複利模型估算</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S5 – PYRAMID (fixed) ══ -->
+<div class="slide slide-light" id="s5">
+  <div class="slide-header">R E T I R E M E N T &nbsp; S T R A T E G Y &nbsp; O V E R V I E W</div>
+  <div class="slide-title">退休不能只靠一種工具</div>
+  <div class="slide-body" style="align-items:center;">
+
+    <!-- SVG Pyramid — fully connected -->
+    <div class="pyramid-svg-wrap">
+      <svg viewBox="0 0 380 310" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;">
+        <!-- Bottom tier: filled navy rectangle -->
+        <rect x="0" y="200" width="380" height="110" fill="#0d1b2e"/>
+        <text x="190" y="248" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="17" font-weight="700" fill="white">社會保險與職業退休金</text>
+        <text x="190" y="270" text-anchor="middle" font-family="'Noto Sans TC',sans-serif" font-size="12" fill="rgba(255,255,255,0.55)">基礎保障・法定退休經濟來源</text>
+
+        <!-- Middle tier: semi-transparent gold rectangle -->
+        <rect x="50" y="118" width="280" height="82" fill="rgba(184,151,42,0.15)" stroke="rgba(184,151,42,0.6)" stroke-width="1.5"/>
+        <text x="190" y="157" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="16" font-weight="700" fill="#1a1a2e">商業保險與年金</text>
+        <text x="190" y="176" text-anchor="middle" font-family="'Noto Sans TC',sans-serif" font-size="12" fill="#888">穩定現金流・轉嫁長壽風險</text>
+
+        <!-- Top tier: triangle — base aligned to top of middle rect -->
+        <polygon points="190,10 340,118 40,118" fill="rgba(184,151,42,0.10)" stroke="rgba(184,151,42,0.7)" stroke-width="1.5"/>
+        <text x="190" y="80" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="15" font-weight="700" fill="#1a1a2e">投資與風險資產</text>
+        <text x="190" y="100" text-anchor="middle" font-family="'Noto Sans TC',sans-serif" font-size="12" fill="#888">增值潛力・追求超額報酬</text>
+      </svg>
+    </div>
+
+    <div class="right-panel" style="gap:12px;">
+      <div class="core-card" style="margin-bottom:14px;">
+        <div class="cc-label">CORE STRATEGY</div>
+        <div class="cc-title">退休規劃應追求穩定且多元的現金流來源。</div>
+        <div class="cc-sub">而非過度執著於單一工具的短暫超額報酬，穩定性是退休資產的靈魂。</div>
+      </div>
+      <div class="num-item" style="margin-bottom:8px;"><div class="num-item-head"><div class="num-box">1</div><div class="num-item-title">多元化配置</div></div><div class="num-item-desc">結合政府、商業與個人投資，構建三層防禦體系。</div></div>
+      <div class="num-item" style="margin-bottom:8px;"><div class="num-item-head"><div class="num-box">2</div><div class="num-item-title">風險分散</div></div><div class="num-item-desc">避免將所有雞蛋放在同一個籃子，應對不同市場週期。</div></div>
+      <div class="num-item"><div class="num-item-head"><div class="num-box">3</div><div class="num-item-title">長效金字塔</div></div><div class="num-item-desc">底層求穩、中層求定、頂層求長，打造永續退休金。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6 ══ -->
+<div class="slide" id="s6">
+  <div class="slide-header" style="color:var(--gold);">退 休 規 劃 策 略</div>
+  <div class="slide-title" style="color:var(--white);">為什麼退休規劃很多人會搭配保險？</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div style="width:4px;background:linear-gradient(to bottom,var(--gold),transparent);margin-right:18px;flex-shrink:0;border-radius:2px;"></div>
+        <div>
+          <div style="font-family:'Noto Serif TC',serif;font-size:26px;font-weight:700;color:var(--white);line-height:1.5;margin-bottom:12px;">資產規劃的<br><span style="color:var(--gold2);">「守門員」</span>角色</div>
+          <div style="font-size:17px;color:rgba(255,255,255,.6);line-height:1.7;">保險在退休藍圖中不只是保障，更扮演著資產防禦與規律累積的核心功能，確保退休願景不因意外或人性弱點而偏離軌道。</div>
+          <div class="gold-line"></div>
+          <div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--gold);">建立規劃必要性的七大優勢</div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="ins-card">
+        <div class="ins-card-num">01</div>
+        <div class="ins-card-title">強迫儲蓄功能</div>
+        <div class="ins-card-desc">透過契約約束力建立紀律，克服消費誘惑，確保長期退休金流的累積不中斷。</div>
+      </div>
+      <div class="ins-card">
+        <div class="ins-card-num">02</div>
+        <div class="ins-card-title">資產保全機制</div>
+        <div class="ins-card-desc">將特定比例資產轉化為保險形式，在法律架構下提供專屬的防護網，確保老後尊嚴。</div>
+      </div>
+    </div>
+  </div>
+  <div class="legacy-bg">LEGACY</div>
+</div>
+
+<!-- ══ S7 ══ -->
+<div class="slide slide-light" id="s7">
+  <div class="slide-header">保 險 方 案 對 比 分 析</div>
+  <div class="slide-title">投資型 vs 利變型 vs 分紅保單</div>
+  <div style="padding:0 60px;margin-bottom:12px;">
+    <div style="border-left:3px solid var(--gold);padding-left:13px;font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;font-style:italic;">不同類型的保單適合不同的風險偏好，分紅保單在穩健與增值間取得平衡。</div>
+    <div style="font-size:14px;color:var(--gray);margin-top:5px;padding-left:16px;">對比投資型、利變型與分紅保單的收益來源、穩定度與適合族群。</div>
+  </div>
+  <div style="padding:0 60px;flex:1;display:flex;gap:14px;">
+    <div class="policy-card">
+      <div style="margin-bottom:12px;"><span class="policy-dot"></span><span class="policy-name">投資型保單</span></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">收益來源</div><div class="policy-text">連結投資帳戶，收益隨市況浮動，由保戶自行承擔盈虧。</div></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">穩定度</div><div class="policy-text">波動最高，無保證給付，資產規模受市場影響劇烈。</div></div>
+      <div><div class="policy-label">適合族群</div><div class="policy-text">具備專業投資知識、風險承受度高且追求長期回報者。</div></div>
+    </div>
+    <div class="policy-card">
+      <div style="margin-bottom:12px;"><span class="policy-dot"></span><span class="policy-name">利變型保單</span></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">收益來源</div><div class="policy-text">宣告利率隨市場利率調整，提供保本與增值回饋分享金。</div></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">穩定度</div><div class="policy-text">中等，具備預定利率保底，收益受央行利率政策影響。</div></div>
+      <div><div class="policy-label">適合族群</div><div class="policy-text">追求比定存稍高回報、希望抗通膨且偏好穩定增長者。</div></div>
+    </div>
+    <div class="policy-card highlight">
+      <div style="margin-bottom:12px;"><span class="policy-dot gold"></span><span class="policy-name">分紅保單</span></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">收益來源</div><div class="policy-text" style="font-weight:600;">參與保險公司長期投資經營成果，共享紅利盈餘分配。</div></div>
+      <div style="margin-bottom:11px;"><div class="policy-label">穩定度</div><div class="policy-text">穩健，由專業團隊代操，透過平滑機制緩衝市場波動。</div></div>
+      <div><div class="policy-label">適合族群</div><div class="policy-text">追求資產長期增值與傳承、兼顧風險控管與分紅潛力者。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S8 ══ -->
+<div class="slide slide-light" id="s8">
+  <div class="slide-header">M A R K E T &nbsp; I N S I G H T S &amp; A N A L Y S I S</div>
+  <div class="slide-title">為什麼現在很多人在討論分紅保單？</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div style="font-family:'Noto Serif TC',serif;font-size:22px;font-weight:700;margin-bottom:10px;">核心觀點</div>
+          <div class="quote-text">「分紅保單因具備抗通膨與穩定現金流的特性，成為高波動時代的首選。」</div>
+          <div style="margin-top:16px;background:rgba(184,151,42,.05);border:1px solid rgba(184,151,42,.2);border-radius:4px;padding:13px 15px;">
+            <div style="font-size:16px;color:var(--text-mid);line-height:1.7;">在當前全球經濟環境下，投資者尋求的不僅是增長，更是防禦性與確定性的平衡。</div>
+          </div>
+          <div style="margin-top:11px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gray);">SECURE ARCHIVE · FINANCIAL STRATEGY SERIES</div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="insight-card"><div class="insight-icon">📈</div><div><div class="insight-title">市場趨勢分析</div><div class="insight-desc">面對市場波動與通膨壓力，分紅保單的紅利機制提供了參與市場成長的機會，同時具備下行保護功能。</div></div></div>
+      <div class="insight-card"><div class="insight-icon">🏛️</div><div><div class="insight-title">保險公司經營力</div><div class="insight-desc">強調保險公司長期的資產管理能力與財務穩健度，這是確保紅利分配可持續性的核心基石。</div></div></div>
+      <div class="insight-card"><div class="insight-icon">🛡️</div><div><div class="insight-title">穩定現金流</div><div class="insight-desc">透過分紅機制產生的現金流，為退休規劃或長期資產配置提供穩定且具彈性的財務支柱。</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S9 ══ -->
+<div class="slide slide-light" id="s9">
+  <div class="slide-header">退 休 規 劃 工 具 分 析</div>
+  <div class="slide-title">退休工具比較表</div>
+  <div style="padding:0 60px 10px;font-size:15px;color:var(--gray);">對比定存、股票、房地產與保險在四個維度上的表現，協助您構建穩健的資產組合。</div>
+  <div style="padding:0 60px;flex:1;">
+    <div style="border-left:3px solid var(--gold);padding-left:13px;font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">沒有完美的工具，只有最適合的搭配；保險提供高穩定性以對沖市場風險。</div>
+    <table class="tool-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">比較維度</th>
+          <th>定存<br><span style="font-size:13px;font-weight:400;">Fixed Deposit</span></th>
+          <th>股票<br><span style="font-size:13px;font-weight:400;">Stocks</span></th>
+          <th>房地產<br><span style="font-size:13px;font-weight:400;">Real Estate</span></th>
+          <th class="ins-col">保險<br><span style="font-size:13px;font-weight:400;">Insurance</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="row-label">預期收益性<div class="row-sub">Return</div></td><td>較低（抗通膨弱）</td><td><strong>極高（波動大）</strong></td><td>中高（增值潛力）</td><td style="font-weight:700;">穩定增長</td></tr>
+        <tr><td class="row-label">風險程度<div class="row-sub">Risk</div></td><td>極低</td><td class="red-txt"><strong>高（本金風險）</strong></td><td>中</td><td style="font-weight:700;">低（契約保障）</td></tr>
+        <tr><td class="row-label">資產流動性<div class="row-sub">Liquidity</div></td><td>高</td><td>極高</td><td class="red-txt"><strong>低（變現慢）</strong></td><td style="font-weight:700;">中（保單借款）</td></tr>
+        <tr><td class="row-label">市場穩定度<div class="row-sub">Stability</div></td><td>極高</td><td>極低</td><td>中</td><td style="font-weight:700;color:var(--gold2);">極高<br><span style="font-size:12px;color:var(--gray);">對沖長壽風險</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ S10 ══ -->
+<div class="slide slide-light" id="s10">
+  <div class="slide-header">退 休 規 劃 ／ RETIREMENT PLANNING</div>
+  <div class="slide-title">退休資產配置建議</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div style="background:var(--navy);color:var(--white);display:inline-block;padding:4px 10px;font-size:14px;margin-bottom:11px;">核心策略</div>
+          <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;line-height:1.6;margin-bottom:13px;">越接近退休年齡，資產配置應越趨於穩健，<span style="text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;">保險現金流</span>應佔核心比重。</div>
+          <div style="font-size:15px;color:var(--gray);line-height:1.7;border-left:2px solid var(--gold);padding-left:11px;">提供穩健型退休配置範例，建議保險現金流佔比應達 <strong style="font-size:26px;color:var(--gold2);">40%</strong>。</div>
+          <div style="margin-top:13px;">
+            <div style="font-size:15px;color:var(--text-mid);display:flex;gap:8px;margin-bottom:7px;"><span style="color:var(--gold);font-size:18px;">①</span>首要目標是確保每月的固定現金流，以覆蓋基本生活支出。</div>
+            <div style="font-size:15px;color:var(--text-mid);display:flex;gap:8px;"><span style="color:var(--gold);font-size:18px;">②</span>降低市場波動對本金的侵蝕，強化防禦性資產佈局。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel" style="align-items:center;">
+      <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:12px;align-self:flex-start;">建議資產配置結構<br><span style="font-size:14px;color:var(--gray);font-weight:400;">穩健型退休組合範例</span></div>
+      <div class="donut-wrap"><canvas id="donutChart"></canvas></div>
+      <div class="legend-grid" style="width:280px;">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold2);"></div>保險現金流 (40%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--navy);"></div>固定收益/債券 (40%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888;"></div>增長型資產 (10%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#bbb;"></div>現金/流動性 (10%)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S11 ══ -->
+<div class="slide" id="s11" style="background:var(--white);color:var(--text-dark);">
+  <div class="slide-header" style="color:var(--gold);">長 壽 風 險</div>
+  <div class="slide-title">退休最怕的不是沒賺到，而是活太久</div>
+  <div class="slide-body">
+    <div class="left-panel" style="flex:0 0 360px;">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div class="quote-text" style="font-size:21px;margin-bottom:16px;">「長壽風險帶來的醫療與長照支出，是退休規劃中最需防範的隱形成本。」</div>
+          <div class="warning-box">
+            <div class="warning-label">核心警示 CORE WARNING</div>
+            <div class="warning-text">現代醫學讓生命延續，卻也拉長了財富消耗的戰線。若未能預見長壽帶來的支出增長，您的退休藍圖將面臨嚴峻挑戰。</div>
+          </div>
+          <div style="margin-top:16px;font-size:14px;color:var(--gray);font-style:italic;">* 退休是一場長達30年的現金流戰爭，穩定性勝於爆發力。</div>
+          <div style="margin-top:16px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;color:var(--gray);">THE SECURE ARCHIVE</div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="insight-card" style="background:var(--white);border:1px solid #eee;"><div class="insight-icon" style="border-color:var(--gold);">⏳</div><div><div class="insight-title">三十年的現金流戰爭</div><div class="insight-desc">退休不再是短暫的休息，而是一場長達 30 年甚至更久的持久戰，每一分現金流都必須精確計算。</div></div></div>
+      <div class="insight-card" style="background:var(--white);border:1px solid #eee;margin-top:14px;"><div class="insight-icon" style="border-color:var(--gold);">🛡️</div><div><div class="insight-title">隱形成本的防禦</div><div class="insight-desc">強調活太久的風險，從醫療、照護到通膨，建立全方位的財務防護網是當務之急。</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S12 ══ -->
+<div class="slide slide-light" id="s12">
+  <div class="slide-header">實 際 案 例</div>
+  <div class="slide-title">提早佈局的複利力量</div>
+  <div class="slide-body">
+    <div class="left-panel">
+      <div style="display:flex;flex:1;">
+        <div class="gold-bar"></div>
+        <div>
+          <div style="font-size:16px;color:var(--gray);line-height:1.7;margin-bottom:13px;">退休規劃並非一蹴而就的任務，而是一場跨越世代的馬拉松。透過時間的槓桿，複利將微小的積累轉化為不可撼動的遺產。</div>
+          <div class="quote-block"><p>提早30年開始準備，能以較低成本換取退休後穩定的現金流與資產傳承。</p></div>
+          <div style="margin-top:16px;"><div class="sf-label">STRATEGY FOCUS</div><div class="sf-text">長期累積與資產優化</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="case-card">
+        <div class="case-title">個案模擬：35歲黃金啟動期</div>
+        <div class="case-sub">以35歲開始準備為例，展示長期累積的效果與退休後的領取方案。<span class="years-badge">30</span><span style="font-family:'Cinzel',serif;font-size:15px;color:var(--gold2);"> YEARS</span></div>
+        <div class="step-item"><div class="step-num">01</div><div><div class="step-title">35歲 啟動佈局</div><div class="step-desc">建立基礎資產池，利用黃金奮鬥期的高容錯率，配置具成長潛力的投資組合。</div></div></div>
+        <div class="step-divider"></div>
+        <div class="step-item"><div class="step-num">02</div><div><div class="step-title">30年 持續增長</div><div class="step-desc">透過定期定額與股息再投資，發揮複利最大效應，大幅降低單位取得成本。</div></div></div>
+        <div class="step-divider"></div>
+        <div class="step-item"><div class="step-num">03</div><div><div class="step-title">退休後 穩定提領</div><div class="step-desc">轉化為高現金流資產，實現退休生活支出的全面覆蓋，並保留剩餘價值進行傳承。</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S13 ══ -->
+<div class="slide" id="s13">
+  <div class="cta-label">LEGACY · RETIREMENT STRATEGY</div>
+  <div class="cta-line"></div>
+  <div class="cta-title">現在就開始，<br>為未來的自己預約一份從容</div>
+  <div class="cta-sub">退休規劃最重要的不是選擇哪種商品，<br>而是現在就開始行動。</div>
+  <div class="cta-consult">E X E C U T I V E &nbsp; C O N S U L T A T I O N</div>
+  <div class="cta-eng">Secure your legacy with professional guidance.</div>
+  <div class="cta-brand">THE MIDNIGHT LEGACY</div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <button id="btnPrev">&#8592;</button>
+  <div class="dot-nav" id="dotNav"></div>
+  <div id="slide-counter">1 / 13</div>
+  <button id="btnNext">&#8594;</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const slides=document.querySelectorAll('.slide');
+const dotNav=document.getElementById('dotNav');
+const counter=document.getElementById('slide-counter');
+let cur=0,chartsInited=false;
+
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  dotNav.appendChild(d);
+});
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dotNav.children[cur].classList.remove('active');
+  cur=Math.max(0,Math.min(n,slides.length-1));
+  slides[cur].classList.add('active');
+  dotNav.children[cur].classList.add('active');
+  counter.textContent=`${cur+1} / ${slides.length}`;
+  if(!chartsInited&&(cur===3||cur===9)){initCharts();chartsInited=true;}
+}
+
+document.getElementById('btnNext').onclick=()=>goTo(cur+1);
+document.getElementById('btnPrev').onclick=()=>goTo(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')goTo(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')goTo(cur-1);
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50){dx<0?goTo(cur+1):goTo(cur-1);}
+});
+
+function initCharts(){
+  const c1=document.getElementById('inflChart');
+  if(c1){
+    new Chart(c1,{
+      type:'line',
+      data:{
+        labels:['現在','5年後','10年後','15年後','20年後'],
+        datasets:[{data:[100,86.26,74.41,64.19,55.36],borderColor:'#b8972a',backgroundColor:'rgba(184,151,42,0.12)',pointBackgroundColor:'#b8972a',pointRadius:6,fill:true,tension:.3}]
+      },
+      options:{responsive:false,plugins:{legend:{display:false}},scales:{y:{min:40,max:105,ticks:{callback:v=>v+'萬',font:{size:14}},grid:{color:'rgba(0,0,0,.06)'}},x:{ticks:{font:{size:14}},grid:{display:false}}}}
+    });
+  }
+  const c2=document.getElementById('donutChart');
+  if(c2){
+    new Chart(c2,{
+      type:'doughnut',
+      data:{
+        labels:['保險現金流','固定收益/債券','增長型資產','現金/流動性'],
+        datasets:[{data:[40,40,10,10],backgroundColor:['#b8972a','#0d1b2e','#888','#bbb'],borderWidth:2,borderColor:'#f5f3ee'}]
+      },
+      options:{responsive:false,cutout:'62%',plugins:{legend:{display:false}}}
+    });
+  }
+}
+if(cur===3||cur===9)initCharts();
+</script>
+</body>
+</html>
